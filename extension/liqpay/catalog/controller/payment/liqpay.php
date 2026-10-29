@@ -107,6 +107,7 @@ class Liqpay extends \Opencart\System\Engine\Controller {
                     $this->load->model('extension/liqpay/payment/liqpay');
 
                     $order_info = $this->model_checkout_order->getOrder($order_id);
+                    $test = $this->isTestPayment($response_data);
 
                     if ($order_info) {
                         $transaction_data = [
@@ -115,7 +116,7 @@ class Liqpay extends \Opencart\System\Engine\Controller {
                             'payment_id' => $response_data['payment_id'] ?? '',
                             'amount' => $response_data['amount'],
                             'currency' => $response_data['currency'],
-                            'status' => $this->mapLiqpayStatus($response_data['status']),
+                            'status' => $test ? 'test' : $this->mapLiqpayStatus($response_data['status']),
                             'action_type' => $response_data['action'] ?? 'pay',
                             'liqpay_status' => $response_data['status'],
                             'response_data' => $response_data
@@ -123,10 +124,13 @@ class Liqpay extends \Opencart\System\Engine\Controller {
 
                         $this->model_extension_liqpay_payment_liqpay->addTransaction($transaction_data);
 
-                        $order_status_id = $this->getOrderStatusId($response_data['status'], $response_data['action'] ?? 'pay');
+                        $order_status_id = $test ? (int)$order_info['order_status_id'] : $this->getOrderStatusId($response_data['status'], $response_data['action'] ?? 'pay');
                         
                         $this->load->language('extension/liqpay/payment/liqpay');
                         $comment = sprintf($this->language->get('text_transaction'), $response_data['payment_id'] ?? '', $response_data['status']);
+                        if ($test) {
+                            $comment .= ' ' . $this->language->get('text_test_payment');
+                        }
                         
                         $this->model_checkout_order->addHistory($order_id, $order_status_id, $comment, false);
                     }
@@ -149,9 +153,9 @@ class Liqpay extends \Opencart\System\Engine\Controller {
             if ($signature === $generated_signature) {
                 $response_data = json_decode(base64_decode($data), true);
                 
-                if ($response_data) {
+                if ($response_data && !$this->isTestPayment($response_data)) {
                     if (in_array($response_data['status'], [
-                        'success', 'sandbox', 'subscribed', 'hold_wait',
+                        'success', 'subscribed', 'hold_wait',
                         'processing', 'wait_secure', 'wait_accept', 'wait_compensation', 'wait_lc',
                         'cash_wait', 'invoice_wait', 'prepared', 'wait_card', 'wait_reserve',
                         '3ds_verify', 'captcha_verify', 'cvv_verify', 'ivr_verify', 'otp_verify',
@@ -209,6 +213,11 @@ class Liqpay extends \Opencart\System\Engine\Controller {
         return base64_encode(json_encode($params));
     }
 
+    // a sandbox key never moves money, whatever status LiqPay reports
+    private function isTestPayment(array $response_data): bool {
+        return ($response_data['status'] ?? '') === 'sandbox' || str_starts_with((string)($response_data['public_key'] ?? ''), 'sandbox_');
+    }
+
     private function generateSignature(string $data): string {
         $private_key = $this->config->get('payment_liqpay_private_key');
         return base64_encode(sha1($private_key . $data . $private_key, 1));
@@ -230,7 +239,7 @@ class Liqpay extends \Opencart\System\Engine\Controller {
         $status_map = [
             // Кінцеві статуси платежу
             'success' => 'success',
-            'sandbox' => 'success', 
+            'sandbox' => 'test',
             'subscribed' => 'success',
             'error' => 'failed',
             'failure' => 'failed',
@@ -273,7 +282,7 @@ class Liqpay extends \Opencart\System\Engine\Controller {
 
     private function getOrderStatusId(string $liqpay_status, string $action_type): int {
         // Успішні платежі
-        if (in_array($liqpay_status, ['success', 'sandbox', 'subscribed'])) {
+        if (in_array($liqpay_status, ['success', 'subscribed'])) {
             return (int)$this->config->get('payment_liqpay_order_status_id');
         }
         

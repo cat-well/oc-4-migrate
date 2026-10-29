@@ -46,6 +46,7 @@ class Liqpay extends \Opencart\System\Engine\Controller {
         $data['payment_liqpay_description'] = $this->config->get('payment_liqpay_description') ?: [];
         $data['payment_liqpay_public_key'] = $this->config->get('payment_liqpay_public_key');
         $data['payment_liqpay_private_key'] = $this->config->get('payment_liqpay_private_key');
+        $data['sandbox_warning'] = str_starts_with((string)$this->config->get('payment_liqpay_public_key'), 'sandbox_') ? $this->language->get('warning_sandbox') : '';
         $data['payment_liqpay_action_type'] = $this->config->get('payment_liqpay_action_type') ?: 'pay';
         $data['payment_liqpay_total'] = $this->config->get('payment_liqpay_total');
         $data['payment_liqpay_order_status_id'] = (int)$this->config->get('payment_liqpay_order_status_id');
@@ -116,6 +117,9 @@ class Liqpay extends \Opencart\System\Engine\Controller {
             $this->load->model('setting/setting');
             $this->model_setting_setting->editSetting('payment_liqpay', $this->request->post);
             $json['success'] = $this->language->get('text_success');
+            if (str_starts_with((string)$this->request->post['payment_liqpay_public_key'], 'sandbox_')) {
+                $json['success'] .= ' ' . $this->language->get('warning_sandbox');
+            }
         }
 
         $this->response->addHeader('Content-Type: application/json');

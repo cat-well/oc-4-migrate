@@ -15,6 +15,7 @@ $_['heading_title_payments'] = 'Liqpay Payments';
 
 $_['text_extension'] = 'Extension';
 $_['text_edit'] = 'Edit Liqpay';
+$_['warning_sandbox'] = 'Warning: a TEST (sandbox) key is set. Customers are not charged, payments are not received.';
 $_['text_liqpay'] = '<a href="https://opencartbot.com/en/" target="_blank"><kbd>opencartbot</kbd></a>';
 $_['text_pay'] = 'Direct Payment';
 $_['text_hold'] = 'Hold';

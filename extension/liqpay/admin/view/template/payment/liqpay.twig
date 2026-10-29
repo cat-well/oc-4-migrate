@@ -47,6 +47,9 @@
                   {% endfor %}
                 </div>
               </div>
+              {% if sandbox_warning %}
+                <div class="alert alert-danger"><i class="fa-solid fa-triangle-exclamation"></i> {{ sandbox_warning }}</div>
+              {% endif %}
               <div class="row mb-3 required">
                 <label for="input-public-key" class="col-sm-2 col-form-label">{{ entry_public_key }}</label>
                 <div class="col-sm-10">

@@ -17,6 +17,7 @@ $_['text_redirect_title'] = 'Переадресація до Liqpay...';
 $_['text_redirect_message'] = 'Будь ласка, зачекайте, відбувається переадресація до платіжної системи Liqpay...';
 $_['text_loading'] = 'Завантаження...';
 $_['text_transaction'] = 'ID транзакції: %s, Статус: %s';
+$_['text_test_payment'] = 'ТЕСТОВА оплата (sandbox-ключ): гроші не надійшли, статус замовлення не змінено.';
 $_['text_default_description'] = 'Оплата замовлення {order_id}';
 
 $_['button_confirm'] = 'Підтвердити замовлення';

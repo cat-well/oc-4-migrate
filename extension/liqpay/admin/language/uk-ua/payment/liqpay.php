@@ -15,6 +15,7 @@ $_['heading_title_payments'] = 'Платежі Liqpay';
 
 $_['text_extension'] = 'Розширення';
 $_['text_edit'] = 'Редагувати Liqpay';
+$_['warning_sandbox'] = 'Увага: встановлено ТЕСТОВИЙ (sandbox) ключ. Покупці не платять, гроші не надходять.';
 $_['text_liqpay'] = '<a href="https://opencartbot.com/" target="_blank"><kbd>opencartbot</kbd></a>';
 $_['text_pay'] = 'Пряма оплата';
 $_['text_hold'] = 'Холд';

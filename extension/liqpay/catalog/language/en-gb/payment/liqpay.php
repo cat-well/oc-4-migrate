@@ -17,6 +17,7 @@ $_['text_redirect_title'] = 'Redirecting to Liqpay...';
 $_['text_redirect_message'] = 'Please wait, redirecting to Liqpay payment system...';
 $_['text_loading'] = 'Loading...';
 $_['text_transaction'] = 'Transaction ID: %s, Status: %s';
+$_['text_test_payment'] = 'TEST payment (sandbox key): no money received, order status unchanged.';
 $_['text_default_description'] = 'Payment for order {order_id}';
 
 $_['button_confirm'] = 'Confirm Order';
