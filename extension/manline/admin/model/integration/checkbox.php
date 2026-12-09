@@ -388,7 +388,7 @@ class Checkbox extends \Opencart\System\Engine\Model {
 
 		$token = (string)$sign['token'];
 		$api_url = rtrim((string)($config['api_url'] ?? ''), '/');
-		$url = $api_url . '/api/v1/np/ettn';
+		$url = $api_url . '/api/v1/ettn';
 
 		$receipt_body = $receipt_payload;
 		$receipt_body['rounding'] = true;
@@ -404,7 +404,8 @@ class Checkbox extends \Opencart\System\Engine\Model {
 		}
 
 		$request_payload = [
-			'receipt_body' => $receipt_body
+			'receipt_body' => $receipt_body,
+			'provider'     => 'novapost'
 		];
 
 		if (!empty($config['sender_phone'])) {
@@ -573,7 +574,7 @@ class Checkbox extends \Opencart\System\Engine\Model {
 		// The list is paginated (default page is small, the account can hold
 		// thousands of projects). Always request an explicit page so the caller
 		// can walk it — otherwise old projects are unreachable.
-		$url = $api_url . '/api/v1/np/ettn?limit=' . $limit . '&offset=' . $offset;
+		$url = $api_url . '/api/v1/ettn?limit=' . $limit . '&offset=' . $offset;
 
 		$headers = [
 			'Accept: application/json',
