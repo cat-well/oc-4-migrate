@@ -833,6 +833,11 @@ class Order extends \Opencart\System\Engine\Model {
 			if (!in_array($order_info['order_status_id'], (array)$this->config->get('config_processing_status') + (array)$this->config->get('config_complete_status')) && in_array($order_status_id, (array)$this->config->get('config_processing_status') + (array)$this->config->get('config_complete_status'))) {
 				// Redeem coupon and reward points
 				foreach ($order_totals as $order_total) {
+					// legacy OC2 and Rozetka-imported totals carry no extension
+					if (empty($order_total['extension'])) {
+						continue;
+					}
+
 					$this->load->model('extension/' . $order_total['extension'] . '/total/' . $order_total['code']);
 
 					$key = 'model_extension_' . $order_total['extension'] . '_total_' . $order_total['code'];
@@ -942,6 +947,10 @@ class Order extends \Opencart\System\Engine\Model {
 
 				// Remove coupon and reward points history
 				foreach ($order_totals as $order_total) {
+					if (empty($order_total['extension'])) {
+						continue;
+					}
+
 					$this->load->model('extension/' . $order_total['extension'] . '/total/' . $order_total['code']);
 
 					$key = 'model_extension_' . $order_total['extension'] . '_total_' . $order_total['code'];
